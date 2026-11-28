@@ -1,5 +1,5 @@
 name: Build VivoGram
- 
+
 on:
   workflow_dispatch:
     inputs:
@@ -7,7 +7,7 @@ on:
         description: "Optional note"
         required: false
         default: ""
- 
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,29 +22,33 @@ jobs:
             echo "::error::Add repository secrets API_ID and API_HASH (from https://my.telegram.org)"
             exit 1
           fi
- 
+
       - uses: actions/checkout@v4
- 
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
           df -h /
- 
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
- 
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: "platforms;android-37 build-tools;36.0.0 ndk;29.0.14206865"
- 
-      - name: CMake 4
+
+      - name: Android SDK components
         run: |
-          CMAKE=$(sdkmanager --list 2>/dev/null | grep -o 'cmake;4\.[0-9.]*' | sort -V | tail -1)
-          echo "CMake: $CMAKE"
-          if [ -n "$CMAKE" ]; then sdkmanager "$CMAKE"; fi
- 
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $SDKM --licenses > /dev/null || true
+          echo "--- available packages we care about ---"
+          $SDKM --list 2>/dev/null | grep -E "platforms;android-3[5-9]|ndk;29|cmake;4|build-tools;36" | sort -u || true
+          PLAT=$($SDKM --list 2>/dev/null | grep -o 'platforms;android-37[0-9.]*' | sort -V | tail -1)
+          CMAKE=$($SDKM --list 2>/dev/null | grep -o 'cmake;4\.[0-9.]*' | sort -V | tail -1)
+          echo "platform: ${PLAT:-platforms;android-37}  cmake: $CMAKE"
+          $SDKM "${PLAT:-platforms;android-37}" "build-tools;36.0.0" "ndk;29.0.14206865" ${CMAKE:+"$CMAKE"} > /dev/null
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+
       - name: Keys, signing, Firebase config
         env:
           API_ID: ${{ secrets.API_ID }}
@@ -75,17 +79,16 @@ jobs:
           if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
             echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > TMessagesProj/google-services.json
           fi
- 
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: false
- 
+
       - name: Build (arm64, release)
         run: ./gradlew :TMessagesProj:assembleFullArm64Release --stacktrace --no-daemon
- 
+
       - uses: actions/upload-artifact@v4
         with:
           name: VivoGram-apk
           path: TMessagesProj/build/outputs/apk/**/*.apk
           if-no-files-found: error
- 
