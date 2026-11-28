@@ -37,6 +37,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Android SDK components
         run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk
