@@ -15,6 +15,7 @@
 package com.exteragram.messenger.preferences
 
 import android.content.Context
+import com.exteragram.messenger.preferences.vivo.*
 import android.view.HapticFeedbackConstants
 import android.view.View
 import com.exteragram.messenger.plugins.PluginsController
@@ -51,6 +52,10 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         CHATS_CATEGORY,
         PLUGINS_CATEGORY,
         OTHER_CATEGORY,
+        VIVO_AYU,
+        VIVO_CHERRY,
+        VIVO_NEKO,
+        VIVO_NAGRAM,
         CHANNEL,
         FORUM,
         CROWDIN,
@@ -94,6 +99,12 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         items.addIf(PluginsController.isPluginEngineSupported(), uButton(PreferenceItem.PLUGINS_CATEGORY, getString(R.string.Plugins), R.drawable.msg_plugins, linkAlias = "plugins"))
         items.add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_fave, linkAlias = "other"))
         items.add(UItem.asShadow())
+        items.add(UItem.asHeader("VivoGram"))
+        items.add(uButton(PreferenceItem.VIVO_AYU, "AyuGram", R.drawable.msg_fave, searchable = false))
+        items.add(uButton(PreferenceItem.VIVO_CHERRY, "CherryGram", R.drawable.msg_theme, searchable = false))
+        items.add(uButton(PreferenceItem.VIVO_NEKO, "NekoGram", R.drawable.msg_translate, searchable = false))
+        items.add(uButton(PreferenceItem.VIVO_NAGRAM, "Nagram", R.drawable.msg_media, searchable = false))
+        items.add(UItem.asShadow("VivoGram основан на exteraGram (github.com/exteraSquad/exteraGram)"))
 
         items.add(UItem.asHeader(getString(R.string.Links)))
         val community = findCommunity()
@@ -122,6 +133,10 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
             PreferenceItem.CHATS_CATEGORY -> presentFragment(ChatsPreferencesActivity())
             PreferenceItem.PLUGINS_CATEGORY -> presentFragment(PluginsActivity())
             PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())
+            PreferenceItem.VIVO_AYU -> presentFragment(AyuPreferencesActivity())
+            PreferenceItem.VIVO_CHERRY -> presentFragment(CherryPreferencesActivity())
+            PreferenceItem.VIVO_NEKO -> presentFragment(NekoPreferencesActivity())
+            PreferenceItem.VIVO_NAGRAM -> presentFragment(NagramPreferencesActivity())
             PreferenceItem.CHANNEL -> messagesController.openByUserName(CHANNEL_USERNAME, this, 1)
             PreferenceItem.FORUM -> messagesController.openByUserName(FORUM_USERNAME, this, 1)
             PreferenceItem.COMMUNITY -> {

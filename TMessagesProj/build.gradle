@@ -52,7 +52,7 @@ apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
 apply plugin: 'androidx.baselineprofile'
 
-def isPmBuild = "false"
+def isPmBuild = "true"
 def abiConfig = [
         armv7: ['armeabi-v7a', 1, 'armeabi-v7a'],
         x86  : ['x86', 2, 'x86'],
@@ -297,7 +297,7 @@ androidComponents {
         def baseVersionCode = android.defaultConfig.versionCode
 
         variant.outputs.each { output ->
-            output.outputFileName.set("exteraGram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}.apk")
+            output.outputFileName.set("VivoGram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}.apk")
             output.versionCode.set(baseVersionCode * (isPmBuild == "true" ? 100 : 10) + abiVersionCode)
         }
     }
