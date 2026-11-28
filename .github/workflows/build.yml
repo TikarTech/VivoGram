@@ -24,6 +24,8 @@ jobs:
           fi
 
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Free disk space
         run: |
@@ -45,7 +47,7 @@ jobs:
           PLAT=$($SDKM --list 2>/dev/null | grep -o 'platforms;android-37[0-9.]*' | sort -V | tail -1)
           CMAKE=$($SDKM --list 2>/dev/null | grep -o 'cmake;4\.[0-9.]*' | sort -V | tail -1)
           echo "platform: ${PLAT:-platforms;android-37}  cmake: $CMAKE"
-          $SDKM "${PLAT:-platforms;android-37}" "build-tools;36.0.0" "ndk;29.0.14206865" ${CMAKE:+"$CMAKE"} > /dev/null
+          $SDKM "platforms;android-37.0" "${PLAT:-platforms;android-37.0}" "build-tools;36.0.0" "ndk;29.0.14206865" ${CMAKE:+"$CMAKE"} > /dev/null
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
 
