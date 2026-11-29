@@ -41,6 +41,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: VivoGram source patches
+        run: python3 scripts/apply_patches.py .
+
       - name: Android SDK components
         run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk

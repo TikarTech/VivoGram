@@ -16,24 +16,20 @@ import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import java.util.ArrayList
 
-/** Stored switches. A switch only does something once the matching feature is wired in. */
+/** Only switches whose feature is really wired in live here. */
 object VivoConfig {
-    // AyuGram
-    var ayuGhostMode by BooleanPref(false)
-    var ayuSaveDeletedMessages by BooleanPref(false)
-    var ayuSaveEditHistory by BooleanPref(false)
-    var ayuFilterAds by BooleanPref(false)
-    var ayuEditedDeletedMarks by BooleanPref(true)
-    var ayuSaveFromBannedChats by BooleanPref(false)
-    var ayuTtlExpireButton by BooleanPref(false)
+    // AyuGram: ghost essentials (defaults = normal behaviour)
+    var ayuSendReadPackets by BooleanPref(true)
+    var ayuSendOnlinePackets by BooleanPref(true)
+    var ayuSendUploadProgress by BooleanPref(true)
 
-    // Nagram
-    var nagramCombineMessage by BooleanPref(false)
-    var nagramForcedCopy by BooleanPref(false)
-    var nagramInvertReply by BooleanPref(false)
-    var nagramUndoRedo by BooleanPref(false)
-    var nagramScrollableChatPreview by BooleanPref(false)
-    var nagramNoiseSuppression by BooleanPref(false)
+    fun isGhostMode(): Boolean = !ayuSendReadPackets && !ayuSendOnlinePackets && !ayuSendUploadProgress
+
+    fun setGhostMode(enabled: Boolean) {
+        ayuSendReadPackets = !enabled
+        ayuSendOnlinePackets = !enabled
+        ayuSendUploadProgress = !enabled
+    }
 }
 
 class VivoFeature(
@@ -65,44 +61,35 @@ abstract class VivoSectionActivity : BasePreferencesActivity() {
 }
 
 private const val NOTE_SUFFIX =
-    "Переключатели сохраняются, но сами функции подключаются поэтапно. " +
-        "VivoGram основан на exteraGram: https://github.com/exteraSquad/exteraGram"
+    "VivoGram основан на exteraGram: https://github.com/exteraSquad/exteraGram"
 
 class AyuPreferencesActivity : VivoSectionActivity() {
     override val sectionTitle = "AyuGram"
-    override val sectionNote = "Функции по мотивам AyuGram (github.com/AyuGram/AyuGram4A). $NOTE_SUFFIX"
+    override val sectionNote =
+        "Режим призрака: не отправлять «прочитано», статус «онлайн» и «печатает». " +
+            "Функции по мотивам AyuGram (github.com/AyuGram/AyuGram4A). Остальное добавляется по мере готовности. $NOTE_SUFFIX"
     override val features = listOf(
-        VivoFeature("Режим призрака", { VivoConfig.ayuGhostMode }, { VivoConfig.ayuGhostMode = it }),
-        VivoFeature("Сохранять удалённые сообщения", { VivoConfig.ayuSaveDeletedMessages }, { VivoConfig.ayuSaveDeletedMessages = it }),
-        VivoFeature("Сохранять историю правок", { VivoConfig.ayuSaveEditHistory }, { VivoConfig.ayuSaveEditHistory = it }),
-        VivoFeature("Фильтр рекламных сообщений", { VivoConfig.ayuFilterAds }, { VivoConfig.ayuFilterAds = it }),
-        VivoFeature("Пометки «изменено» и «удалено»", { VivoConfig.ayuEditedDeletedMarks }, { VivoConfig.ayuEditedDeletedMarks = it }),
-        VivoFeature("Сохранять чаты, где вас забанили", { VivoConfig.ayuSaveFromBannedChats }, { VivoConfig.ayuSaveFromBannedChats = it }),
-        VivoFeature("Кнопка «истечь» для фото и видео с таймером", { VivoConfig.ayuTtlExpireButton }, { VivoConfig.ayuTtlExpireButton = it }),
+        VivoFeature("Режим призрака", { VivoConfig.isGhostMode() }, { VivoConfig.setGhostMode(it) }),
+        VivoFeature("Отправлять «прочитано»", { VivoConfig.ayuSendReadPackets }, { VivoConfig.ayuSendReadPackets = it }),
+        VivoFeature("Отправлять статус «онлайн»", { VivoConfig.ayuSendOnlinePackets }, { VivoConfig.ayuSendOnlinePackets = it }),
+        VivoFeature("Отправлять «печатает» и прогресс загрузки", { VivoConfig.ayuSendUploadProgress }, { VivoConfig.ayuSendUploadProgress = it }),
     )
 }
 
 class CherryPreferencesActivity : VivoSectionActivity() {
     override val sectionTitle = "CherryGram"
-    override val sectionNote = "Функции по мотивам CherryGram (github.com/arslan4k1390/Cherrygram) будут добавляться сюда. $NOTE_SUFFIX"
+    override val sectionNote = "Функции по мотивам CherryGram (github.com/arslan4k1390/Cherrygram) добавляются по мере готовности. $NOTE_SUFFIX"
     override val features = emptyList<VivoFeature>()
 }
 
 class NekoPreferencesActivity : VivoSectionActivity() {
     override val sectionTitle = "NekoGram"
-    override val sectionNote = "Функции по мотивам Nekogram (github.com/Nekogram/Nekogram) будут добавляться сюда. $NOTE_SUFFIX"
+    override val sectionNote = "Функции по мотивам Nekogram (github.com/Nekogram/Nekogram) добавляются по мере готовности. $NOTE_SUFFIX"
     override val features = emptyList<VivoFeature>()
 }
 
 class NagramPreferencesActivity : VivoSectionActivity() {
     override val sectionTitle = "Nagram"
-    override val sectionNote = "Функции по мотивам Nagram (github.com/NextAlone/Nagram). $NOTE_SUFFIX"
-    override val features = listOf(
-        VivoFeature("Объединение сообщений", { VivoConfig.nagramCombineMessage }, { VivoConfig.nagramCombineMessage = it }),
-        VivoFeature("Принудительное копирование", { VivoConfig.nagramForcedCopy }, { VivoConfig.nagramForcedCopy = it }),
-        VivoFeature("Инвертировать ответ", { VivoConfig.nagramInvertReply }, { VivoConfig.nagramInvertReply = it }),
-        VivoFeature("Отмена и повтор при вводе", { VivoConfig.nagramUndoRedo }, { VivoConfig.nagramUndoRedo = it }),
-        VivoFeature("Прокручиваемый предпросмотр чата", { VivoConfig.nagramScrollableChatPreview }, { VivoConfig.nagramScrollableChatPreview = it }),
-        VivoFeature("Шумоподавление голосовых", { VivoConfig.nagramNoiseSuppression }, { VivoConfig.nagramNoiseSuppression = it }),
-    )
+    override val sectionNote = "Функции по мотивам Nagram (github.com/NextAlone/Nagram) добавляются по мере готовности. $NOTE_SUFFIX"
+    override val features = emptyList<VivoFeature>()
 }
