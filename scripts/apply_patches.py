@@ -21,7 +21,7 @@ patch(
     "            object = modifiedRequest;\n",
     "            object = modifiedRequest;\n"
     "            // VivoGram ghost mode\n"
-    "            if (!com.exteragram.messenger.preferences.vivo.VivoGhost.beforeSend(object, onComplete, onCompleteTimestamp)) {\n"
+    "            if (!com.exteragram.messenger.preferences.vivo.VivoGhost.beforeSend(currentAccount, object, onComplete, onCompleteTimestamp)) {\n"
     "                return;\n"
     "            }\n",
     "VivoGhost.beforeSend",
