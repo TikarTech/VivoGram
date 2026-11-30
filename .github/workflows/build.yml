@@ -94,6 +94,9 @@ jobs:
           validate-wrappers: false
 
       - name: Build (arm64, release)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew :TMessagesProj:assembleFullArm64Release --stacktrace --no-daemon
 
       - uses: actions/upload-artifact@v4
